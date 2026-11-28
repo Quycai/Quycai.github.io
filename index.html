@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title id="page-title">Đang giải mã hồ sơ... | HPGVH18</title>
+  <title>HPGVH18 Studio — Kho Game Visual Novel &amp; Kinh Dị Việt Hóa</title>
+  <meta name="rating" content="adult" />
+  <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/png" href="https://i.postimg.cc/zfHJGv6J/Chat-GPT-Image-20-55-14-22-thg-6-2026-Photoroom.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -15,6 +17,20 @@
       --border: #252532;
       --accent: #ff4fa0;
       --accent2: #8b5cf6;
+      --accent-soft: rgba(255, 79, 160, 0.14);
+      --accent2-soft: rgba(139, 92, 246, 0.15);
+    }
+    body.blood-theme {
+      --accent: #ff3b3b;
+      --accent2: #b91c1c;
+      --accent-soft: rgba(255, 59, 59, 0.16);
+      --accent2-soft: rgba(185, 28, 28, 0.18);
+    }
+    body.vietnam-theme {
+      --accent: #facc15;
+      --accent2: #dc2626;
+      --accent-soft: rgba(250, 204, 21, 0.16);
+      --accent2-soft: rgba(220, 38, 38, 0.18);
     }
     body {
       background-color: var(--bg);
@@ -22,246 +38,485 @@
       font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       overflow-x: hidden;
     }
-    .font-editorial { font-family: Georgia, Cambria, 'Times New Roman', Times, serif; }
-    ::-webkit-scrollbar { width: 8px; }
+    .font-editorial {
+      font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: #2d2d3d; border-radius: 99px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
     ::selection { background: var(--accent); color: #fff; }
 
     .glass-nav {
-      background: rgba(9, 9, 13, 0.85);
+      background: rgba(9, 9, 13, 0.84);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
-    .hero-fade {
-      background: linear-gradient(180deg, rgba(9,9,13,0.18) 0%, rgba(9,9,13,0.55) 60%, rgba(9,9,13,0.98) 100%);
+    .hero-overlay {
+      background: linear-gradient(90deg, rgba(9,9,13,0.96) 0%, rgba(9,9,13,0.78) 44%, rgba(9,9,13,0.22) 78%, rgba(9,9,13,0.62) 100%),
+                  linear-gradient(180deg, rgba(9,9,13,0.18) 0%, rgba(9,9,13,0) 35%, rgba(9,9,13,0.98) 100%);
+    }
+    .card-overlay {
+      background: linear-gradient(180deg, rgba(9,9,13,0.05) 0%, rgba(9,9,13,0.35) 50%, rgba(9,9,13,0.94) 100%);
     }
     .accent-grad {
       background: linear-gradient(135deg, var(--accent), var(--accent2));
     }
-    .img-nsfw {
-      filter: blur(22px) brightness(0.7);
-      transform: scale(1.04);
-      transition: filter 0.35s ease, transform 0.35s ease;
+    .accent-border { border-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .accent2-text { color: var(--accent2); }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
     }
-    .img-nsfw.revealed {
-      filter: blur(0) brightness(1);
-      transform: scale(1);
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 2;
     }
-    .fade-up { animation: fadeUp 0.28s ease-out forwards; }
+    .slide img {
+      transition: transform 6.5s ease;
+    }
+    .slide.active img {
+      transform: scale(1.05);
+    }
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--accent-soft);
+    }
+    .zone-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 18px var(--accent-soft);
+    }
+    .tag-btn.active {
+      background: #fff;
+      color: #09090d;
+      border-color: #fff;
+      font-weight: 700;
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Music Player */
+    .cyber-player {
+      background-color: #111118;
+      background-size: cover;
+      background-position: center;
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .cyber-player::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9,9,13,0.88) 0%, rgba(9,9,13,0.45) 45%, rgba(9,9,13,0.95) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .cyber-player.minimized { height: 48px !important; }
+    .cyber-player.minimized .player-body { display: none; }
+    .visualizer-bar {
+      width: 3px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--accent2);
+      transition: height 0.15s ease;
+    }
+    .playing .visualizer-bar {
+      background: var(--accent);
+      animation: eqBounce 0.75s infinite alternate ease-in-out;
+    }
+    .playing .visualizer-bar:nth-child(1) { animation-delay: 0.05s; }
+    .playing .visualizer-bar:nth-child(2) { animation-delay: 0.25s; }
+    .playing .visualizer-bar:nth-child(3) { animation-delay: 0.15s; }
+    .playing .visualizer-bar:nth-child(4) { animation-delay: 0.35s; }
+    @keyframes eqBounce { 0% { height: 4px; } 100% { height: 16px; } }
+
+    input[type="range"] { accent-color: var(--accent); }
+    .fade-up { animation: fadeUp 0.3s ease-out forwards; }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-ring {
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 4px solid rgba(255,255,255,0.12);
+      border-top-color: var(--accent);
+      border-bottom-color: var(--accent2);
+      animation: spin 0.9s linear infinite;
     }
   </style>
 </head>
 <body class="antialiased">
 
-  <!-- TOP STICKY BAR -->
+  <!-- =========================================================
+       AGE WARNING OVERLAY (18+)
+  ========================================================== -->
+  <div id="age-warning-overlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-xl p-4">
+    <div class="w-full max-w-md rounded-2xl border border-zinc-800 bg-[#12121a] p-6 sm:p-7 shadow-2xl fade-up">
+      <div class="flex items-center gap-3.5 mb-4">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400">
+          <i data-lucide="shield-alert" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <span class="inline-block rounded-full bg-rose-500/15 border border-rose-500/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-400">Cảnh báo 18+</span>
+          <h2 class="text-lg font-bold text-white mt-0.5">Xác nhận Độ tuổi Truy cập</h2>
+        </div>
+      </div>
+      <p class="text-sm leading-relaxed text-zinc-300 mb-6">
+        Kho game <strong class="text-white">HPGVH18 Studio</strong> chứa nội dung nhạy cảm (18+) và kinh dị tâm lý. Bạn phải từ đủ <strong class="text-white">18 tuổi trở lên</strong> mới được phép truy cập.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-yes" type="button" class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl accent-grad px-5 py-3 text-sm font-bold text-white hover:brightness-110 transition cursor-pointer">
+          Tôi đã trên 18 tuổi
+        </button>
+        <button id="btn-no" type="button" class="rounded-xl border border-zinc-700 bg-zinc-900 px-5 py-3 text-sm font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition cursor-pointer">
+          Chưa đủ tuổi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       STICKY TOP NAVBAR (AGVN + KIMOCHI STYLE)
+  ========================================================== -->
   <header class="sticky top-0 z-40 border-b border-zinc-800/80 glass-nav">
-    <div class="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <a href="index.html" class="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/90 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:border-pink-500/60 hover:text-white transition">
-        <i data-lucide="arrow-left" class="w-4 h-4 text-pink-400"></i>
-        <span>Quay lại Trang chủ</span>
-      </a>
-      <a href="index.html" class="flex items-center gap-2.5">
-        <img src="https://i.postimg.cc/zfHJGv6J/Chat-GPT-Image-20-55-14-22-thg-6-2026-Photoroom.png" alt="HPGVH18 Logo" class="h-8 w-8 rounded-full object-cover border border-pink-500/60" />
-        <span class="text-sm font-black tracking-wider text-white">HPGVH18</span>
-      </a>
+    <div class="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <!-- Left: Brand + Zone Switcher -->
+      <div class="flex items-center gap-4 lg:gap-6 min-w-0">
+        <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+          <img src="https://i.postimg.cc/zfHJGv6J/Chat-GPT-Image-20-55-14-22-thg-6-2026-Photoroom.png" alt="HPGVH18 Logo" class="h-9 w-9 rounded-full object-cover border border-pink-500/60 shadow-md" />
+          <div class="leading-none">
+            <span class="block text-sm font-black tracking-wider text-white group-hover:opacity-90">HPGVH18</span>
+            <span class="hidden sm:block text-[10px] font-medium tracking-widest text-zinc-400 uppercase mt-0.5">VN &amp; KINH DỊ VIỆT HÓA</span>
+          </div>
+        </a>
+
+        <!-- 3 Zone Pills (Desktop) -->
+        <div class="hidden lg:flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950/70 p-1">
+          <button data-zone="nsfw" type="button" class="zone-pill active inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-300 transition cursor-pointer">
+            <span>🔞</span> Khu 18+ Neon
+          </button>
+          <button data-zone="horror" type="button" class="zone-pill inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white transition cursor-pointer">
+            <span>🩸</span> Khu Kinh Dị
+          </button>
+          <button data-zone="vietnam" type="button" class="zone-pill inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white transition cursor-pointer">
+            <span>🇻🇳</span> Theme Việt Nam
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Search + AI Settings + Gacha -->
+      <div class="flex items-center gap-2">
+        <div class="hidden md:flex items-center rounded-xl border border-zinc-800 bg-zinc-950/90 overflow-hidden focus-within:border-pink-500/70 transition">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-500 ml-3 shrink-0"></i>
+          <input id="navSearchInput" type="text" placeholder="Tìm game, tag, tác giả..." class="w-44 xl:w-56 bg-transparent px-2.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none" />
+        </div>
+
+        <button id="openSuggestBtn" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900/90 px-3 text-xs font-semibold text-zinc-200 hover:border-violet-500/60 hover:text-white transition cursor-pointer" title="Cài đặt gợi ý AI">
+          <i data-lucide="sparkles" class="w-4 h-4 text-violet-400"></i>
+          <span class="hidden sm:inline">Gợi ý AI</span>
+        </button>
+
+        <button id="navGachaBtn" type="button" class="inline-flex h-9 items-center gap-1.5 rounded-xl accent-grad px-3.5 text-xs font-bold text-white hover:brightness-110 shadow-lg transition cursor-pointer">
+          <i data-lucide="dices" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Gacha</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Zone Bar -->
+    <div class="lg:hidden border-t border-zinc-800/80 px-4 py-2 flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+      <button data-zone="nsfw" type="button" class="zone-pill active shrink-0 inline-flex items-center gap-1 rounded-lg border border-zinc-800 px-3 py-1.5 text-[11px] font-semibold text-zinc-300 cursor-pointer">🔞 Khu 18+</button>
+      <button data-zone="horror" type="button" class="zone-pill shrink-0 inline-flex items-center gap-1 rounded-lg border border-zinc-800 px-3 py-1.5 text-[11px] font-semibold text-zinc-300 cursor-pointer">🩸 Kinh Dị</button>
+      <button data-zone="vietnam" type="button" class="zone-pill shrink-0 inline-flex items-center gap-1 rounded-lg border border-zinc-800 px-3 py-1.5 text-[11px] font-semibold text-zinc-300 cursor-pointer">🇻🇳 Việt Nam</button>
     </div>
   </header>
 
-  <!-- CINEMATIC HERO BANNER (gallery[0] or fallback cover) -->
-  <section class="relative w-full overflow-hidden border-b border-zinc-800/80 bg-[#0d0d14]">
-    <div class="relative h-[280px] sm:h-[360px] lg:h-[420px] w-full">
-      <img id="ui-hero-banner" src="" alt="Banner Game" class="hidden absolute inset-0 h-full w-full object-cover object-top" />
-      <div class="hero-fade absolute inset-0"></div>
-      <div class="relative z-10 mx-auto flex h-full max-w-[1280px] flex-col justify-end px-4 sm:px-6 pb-8">
-        <div class="flex flex-wrap items-center gap-2 mb-2.5">
-          <span class="rounded-full bg-pink-500/20 border border-pink-500/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-pink-300">Visual Novel Việt Hóa</span>
-          <span class="rounded-full bg-white/10 border border-white/15 px-2.5 py-0.5 text-[10px] font-semibold text-zinc-200" id="ui-author-top">Tác giả: ...</span>
-        </div>
-        <h1 id="ui-title" class="font-editorial text-3xl sm:text-5xl font-normal leading-tight text-white drop-shadow-md">
-          Đang đồng bộ...
-        </h1>
+  <!-- =========================================================
+       HERO FEATURED SLIDER (AGVN EDITORIAL STYLE)
+  ========================================================== -->
+  <section id="main-slider" class="relative w-full h-[430px] sm:h-[500px] lg:h-[540px] overflow-hidden border-b border-zinc-800/80 bg-[#0b0b10]">
+    <div id="dynamic-slides-container" class="relative h-full w-full">
+      <div class="flex h-full items-center justify-center text-sm text-zinc-400">
+        Đang đồng bộ tiêu điểm từ máy chủ HPGVH18...
       </div>
+    </div>
+
+    <!-- Slider Controls -->
+    <div class="pointer-events-none absolute inset-x-0 bottom-6 z-10 mx-auto flex max-w-[1400px] items-center justify-between px-4 sm:px-6">
+      <div class="pointer-events-auto flex items-center gap-2">
+        <button id="sliderPrevBtn" type="button" aria-label="Slide trước" class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-black/50 text-white hover:bg-white hover:text-black transition cursor-pointer">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <button id="sliderNextBtn" type="button" aria-label="Slide tiếp theo" class="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-black/50 text-white hover:bg-white hover:text-black transition cursor-pointer">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="dynamic-dots-container" class="pointer-events-auto flex items-center gap-1.5"></div>
     </div>
   </section>
 
-  <!-- MAIN 2-COLUMN CONTENT -->
-  <main class="mx-auto max-w-[1280px] px-4 sm:px-6 py-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+  <!-- =========================================================
+       MAIN CONTAINER
+  ========================================================== -->
+  <main class="mx-auto max-w-[1400px] px-4 sm:px-6 py-10 space-y-12">
 
-      <!-- LEFT COLUMN (8/12) -->
-      <div class="lg:col-span-8 space-y-6">
-
-        <!-- Story Box -->
-        <section class="rounded-2xl border border-zinc-800/90 bg-[#12121a] p-5 sm:p-6 space-y-3">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-violet-400 flex items-center gap-2">
-            <i data-lucide="book-open" class="w-4 h-4"></i> Hồ Sơ Cốt Truyện
-          </h2>
-          <p id="ui-desc" class="text-sm leading-relaxed text-zinc-300 whitespace-pre-line">
-            Đang truy xuất dữ liệu...
-          </p>
-        </section>
-
-        <!-- Gallery Box with NSFW Blur Firewall -->
-        <section class="rounded-2xl border border-zinc-800/90 bg-[#12121a] p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3.5">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-violet-400 flex items-center gap-2">
-              <i data-lucide="images" class="w-4 h-4"></i> Dữ Liệu Hình Ảnh <span id="gallery-count" class="text-xs font-normal text-zinc-400"></span>
-            </h2>
-            <button id="nsfw-btn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-pink-500/60 bg-pink-500/10 px-3.5 py-2 text-xs font-bold text-pink-200 hover:bg-pink-500/20 transition cursor-pointer">
-              <span id="nsfw-icon">🙈</span>
-              <span id="nsfw-text">Vượt tường lửa 18+</span>
-            </button>
+    <!-- SMART SUGGESTION BLOCK: DÀNH RIÊNG CHO BẠN -->
+    <section id="suggestForYou" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-400">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
           </div>
-          <div id="ui-gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-        </section>
-
-        <!-- Download Portal (Game Gốc + Patch Việt Hóa + Patch History) -->
-        <section class="rounded-2xl border border-zinc-800/90 bg-[#12121a] p-5 sm:p-6 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-3.5">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-violet-400 flex items-center gap-2">
-              <i data-lucide="download-cloud" class="w-4 h-4"></i> Cổng Truy Xuất Dữ Liệu
-            </h2>
-            <button id="copy-pass-btn" type="button" class="inline-flex items-center gap-2 rounded-xl border border-dashed border-pink-500/60 bg-pink-500/10 px-3.5 py-1.5 text-xs text-zinc-200 hover:bg-pink-500/20 transition cursor-pointer">
-              <i data-lucide="key-round" class="w-3.5 h-3.5 text-pink-400"></i>
-              <span>Pass giải nén: <strong class="text-pink-300 tracking-wider">hpgvh18</strong></span>
-            </button>
-          </div>
-
-          <!-- Dual Download Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <a id="dl-game-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-4 text-center text-white hover:bg-violet-500/20 transition">
-              <span class="text-sm font-bold flex items-center gap-2">🎮 TẢI GAME GỐC</span>
-              <span id="dl-game-info" class="text-[11px] text-zinc-300 mt-1">Đang truy xuất thông tin...</span>
-            </a>
-
-            <a id="dl-patch-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center rounded-xl accent-grad px-4 py-4 text-center text-white shadow-lg hover:brightness-110 transition">
-              <span class="text-sm font-bold flex items-center gap-2">🇻🇳 TẢI PATCH VIỆT HÓA MỚI NHẤT</span>
-              <span id="dl-patch-info" class="text-[11px] text-white/90 mt-1">Đang kiểm tra kho lưu trữ...</span>
-            </a>
-          </div>
-
-          <!-- Patch History -->
-          <div id="patch-history-container" class="hidden rounded-xl border border-dashed border-zinc-700 bg-zinc-950/70 p-4 space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-pink-400">Lịch sử phiên bản Patch (Changelog)</h3>
-            <div id="patch-list" class="divide-y divide-zinc-800/80"></div>
-          </div>
-
-          <!-- Collapsible Install Guide -->
-          <div class="rounded-xl border border-zinc-800 bg-zinc-950/60 overflow-hidden">
-            <button id="faqToggleBtn" type="button" class="w-full flex items-center justify-between px-4 py-3.5 text-left text-xs sm:text-sm font-bold text-white hover:bg-zinc-900/70 transition cursor-pointer">
-              <span>🛠 Hướng dẫn cài đặt Game &amp; Patch</span>
-              <i id="faqToggleIcon" data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 rotate-180 transition-transform"></i>
-            </button>
-            <div id="faqContent" class="px-4 pb-4 text-xs sm:text-[13px] leading-relaxed text-zinc-300 space-y-2 border-t border-zinc-800/70 pt-3">
-              <p><strong class="text-violet-400">Bước 1:</strong> Tải <b>GAME GỐC</b> về và giải nén ra một thư mục không dấu.</p>
-              <p><strong class="text-violet-400">Bước 2:</strong> Tải <b>PATCH VIỆT HÓA</b> mới nhất về máy.</p>
-              <p><strong class="text-violet-400">Bước 3:</strong> Giải nén file Patch (pass: <code class="text-pink-300">hpgvh18</code>), copy toàn bộ file bên trong (thường là thư mục <code class="text-zinc-200">game</code>) và dán đè (Replace) vào thư mục Game Gốc ở Bước 1.</p>
-              <p class="text-amber-300/90"><strong>⚠️ Lưu ý:</strong> Đảm bảo phiên bản Game Gốc khớp với yêu cầu của bản Patch để tránh lỗi crash. Nếu bị lỗi font ô vuông, hãy vào thư mục <code>game/fonts</code> đổi font theo hướng dẫn video trên kênh <strong>PhongDHP123</strong>.</p>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <!-- RIGHT SIDEBAR (4/12) -->
-      <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
-        <!-- Cover Image Card -->
-        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#12121a] shadow-xl">
-          <img id="ui-cover" src="" alt="Cover Game" class="w-full max-h-[380px] object-cover" />
-        </div>
-
-        <!-- Metadata Box -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#12121a] p-5 border-t-2 border-t-violet-500 shadow-xl">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Thông số hồ sơ</h3>
-          <div class="divide-y divide-zinc-800/70 text-xs">
-            <div class="flex items-center justify-between py-2.5">
-              <span class="text-zinc-400">🕒 Cập nhật</span>
-              <span class="font-medium text-zinc-200">Gần đây</span>
-            </div>
-            <div class="flex items-center justify-between py-2.5">
-              <span class="text-zinc-400">💻 Nền tảng</span>
-              <span class="font-medium text-zinc-200">Windows PC</span>
-            </div>
-            <div class="flex items-center justify-between py-2.5">
-              <span class="text-zinc-400">📦 Dung lượng</span>
-              <span id="meta-size" class="font-semibold text-white">...</span>
-            </div>
-            <div class="flex items-center justify-between py-2.5">
-              <span class="text-zinc-400">⭐ Xếp hạng</span>
-              <span class="font-semibold text-amber-400">★★★★☆ 4.8/5</span>
-            </div>
-            <div class="flex items-center justify-between py-2.5">
-              <span class="text-zinc-400">✍️ Tác giả</span>
-              <span id="meta-author" class="font-semibold text-violet-300">...</span>
-            </div>
-            <div class="flex items-center justify-between py-2.5">
-              <span class="text-zinc-400">📌 Phiên bản</span>
-              <span id="meta-version" class="font-semibold text-white">...</span>
-            </div>
-            <div class="flex items-center justify-between py-2.5">
-              <span class="text-zinc-400">🌐 Ngôn ngữ</span>
-              <span class="font-medium text-zinc-200">Tiếng Việt (Việt hóa)</span>
-            </div>
-            <div class="flex items-center justify-between py-2.5">
-              <span class="text-zinc-400">🕹️ Đầu vào</span>
-              <span class="font-medium text-zinc-200">Bàn phím, Chuột</span>
-            </div>
-            <div class="pt-3 space-y-2">
-              <span class="block text-zinc-400">🏷️ Thẻ (Tags)</span>
-              <div id="meta-tags-list" class="flex flex-wrap gap-1.5"></div>
-            </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Dành riêng cho bạn</h2>
+            <p class="text-xs text-zinc-400">Gợi ý cục bộ dựa trên gu chơi game của trình duyệt này</p>
           </div>
         </div>
-      </aside>
-    </div>
-
-    <!-- RELATED GAMES SECTION -->
-    <section class="mt-14 border-t border-zinc-800/80 pt-10 space-y-5">
-      <div class="flex items-center justify-between">
-        <h2 class="font-editorial text-2xl sm:text-3xl text-white">Có thể bạn sẽ ghiền</h2>
-        <a href="index.html" class="text-xs font-semibold text-violet-400 hover:text-violet-300">Xem toàn bộ kho →</a>
+        <label class="inline-flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 text-xs text-zinc-300 cursor-pointer select-none">
+          <input id="avoidSimilarMode" type="checkbox" class="rounded border-zinc-700 bg-zinc-950" />
+          <span>🔀 Trải nghiệm mới lạ</span>
+        </label>
       </div>
-      <div id="related-games-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <p class="col-span-full text-center text-xs text-zinc-500">Đang tải dữ liệu gợi ý...</p>
+      <div id="suggestList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- SMART SUGGESTION BLOCK: RELATED -->
+    <section id="suggestRelated" class="hidden space-y-5">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-white">Nhiều người cùng gu cũng chơi</h2>
+        <p class="text-xs text-zinc-400">Phân tích tương đồng cao nhất</p>
+      </div>
+      <div id="relatedList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- MAIN CATALOG HEADER + SEARCH & TAGS -->
+    <section id="game-section-anchor" class="space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span id="activeZoneBadge" class="inline-block text-[11px] font-bold uppercase tracking-[0.2em] accent-text mb-1">KHU 18+ NEON</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-normal text-white">Kho Game Việt Hóa</h2>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">Tổng hợp Patch Việt Hóa &amp; Link Game Gốc mới nhất từ HPGVH18 Studio</p>
+        </div>
+        <div class="flex items-center gap-2.5 text-xs text-zinc-400">
+          <span id="visibleCountLabel">Đang tải dữ liệu...</span>
+          <button id="mainGachaBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-white hover:border-pink-500 transition cursor-pointer">
+            🎲 Test nhân phẩm
+          </button>
+        </div>
+      </div>
+
+      <!-- Search + Tag Filter Panel -->
+      <div class="rounded-2xl border border-zinc-800/90 bg-[#111117] p-4 sm:p-5 space-y-4">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="search" type="text" placeholder="Tìm kiếm tên game, tag, tác giả..." class="w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-pink-500/70 focus:outline-none transition" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="tag-btn active rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="all">ALL</button>
+          <button class="tag-btn rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="pc">PC</button>
+          <button class="tag-btn rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="android">ANDROID</button>
+          <button class="tag-btn rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="harem">HAREM</button>
+          <button class="tag-btn rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="kinh-di">KINH DỊ</button>
+          <button class="tag-btn rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="zombie">ZOMBIE</button>
+          <button class="tag-btn rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="milf">MILF</button>
+          <button class="tag-btn rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="bdsm">BDSM</button>
+          <button class="tag-btn rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="anime">ANIME</button>
+          <button class="tag-btn rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="2d">2D</button>
+          <button class="tag-btn rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="sandbox">SANDBOX</button>
+        </div>
+      </div>
+
+      <!-- Main Game Cards Grid -->
+      <div id="game-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="col-span-full rounded-2xl border border-zinc-800 bg-[#111117] p-12 text-center text-sm text-zinc-400">
+          Đang giải mã kết nối máy chủ HPGVH18...
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDIO TIMELINE -->
+    <section class="border-t border-zinc-800/80 pt-12">
+      <div class="mb-6">
+        <span class="text-[11px] font-bold uppercase tracking-[0.2em] accent2-text">Hành trình phát triển</span>
+        <h2 class="font-editorial text-2xl sm:text-3xl text-white mt-1">Lịch sử HPGVH18 Studio</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="rounded-2xl border border-zinc-800 bg-[#111117] p-5 space-y-2">
+          <span class="inline-block rounded-md bg-pink-500/15 px-2.5 py-1 text-[11px] font-bold accent-text">Tháng 4, 2026</span>
+          <h3 class="text-base font-bold text-white">Khởi Nguồn</h3>
+          <p class="text-xs leading-relaxed text-zinc-400">HPGVH18 STUDIO chính thức ra mắt. Solo Developer một tay "cân" mọi dự án từ dịch thuật tới giao diện web.</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-[#111117] p-5 space-y-2">
+          <span class="inline-block rounded-md bg-violet-500/15 px-2.5 py-1 text-[11px] font-bold accent2-text">Tháng 5, 2026</span>
+          <h3 class="text-base font-bold text-white">Dự Án Đầu Tiên</h3>
+          <p class="text-xs leading-relaxed text-zinc-400">Trình làng bản Việt hóa đầu tay 'Research Diary v0.1', đặt nền móng cho hệ thống phân phối Patch riêng.</p>
+        </div>
+        <div class="rounded-2xl border border-zinc-800 bg-[#111117] p-5 space-y-2">
+          <span class="inline-block rounded-md bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-400">Tháng 6, 2026</span>
+          <h3 class="text-base font-bold text-white">Kỷ Nguyên Mới</h3>
+          <p class="text-xs leading-relaxed text-zinc-400">Mở rộng sang mảng game Kinh dị và phát triển Tool Việt Hóa tự động bằng Python.</p>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-zinc-800/80 bg-[#07070a] py-8 mt-10 text-center text-xs text-zinc-500">
-    <div>Dự án cộng đồng phi lợi nhuận © 2026 HPGVH18 Studio</div>
-    <div class="mt-1 text-zinc-600">Code by PhongDHP</div>
+  <!-- =========================================================
+       FOOTER
+  ========================================================== -->
+  <footer class="border-t border-zinc-800/80 bg-[#07070a] py-10 pb-24 sm:pb-12">
+    <div class="mx-auto max-w-[1400px] px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+      <div class="space-y-1">
+        <div class="text-sm font-black tracking-wider text-white">HPGVH18 STUDIO</div>
+        <p class="text-xs text-zinc-500">© 2026 HPGVH18 Studio. Dự án phi lợi nhuận dành cho cộng đồng Visual Novel &amp; RPG Việt Nam.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-zinc-400">
+        <a href="faq.html" class="hover:text-white transition">FAQ</a>
+        <a href="dmca.html" class="hover:text-white transition">Điều Khoản &amp; DMCA</a>
+        <button id="footerReopenAgeBtn" type="button" class="hover:text-amber-300 transition cursor-pointer">Xem lại cảnh báo 18+</button>
+      </div>
+    </div>
   </footer>
 
-  <!-- UPGRADED LIGHTBOX WITH PREV / NEXT & COUNTER -->
-  <div id="lightbox" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-lg p-4">
-    <button id="lbCloseBtn" type="button" aria-label="Đóng ảnh" class="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 border border-white/20 text-white hover:bg-white hover:text-black transition cursor-pointer">
-      <i data-lucide="x" class="w-5 h-5"></i>
-    </button>
-    <button id="lbPrevBtn" type="button" aria-label="Ảnh trước" class="absolute left-3 sm:left-6 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 border border-white/20 text-white hover:bg-white hover:text-black transition cursor-pointer">
-      <i data-lucide="chevron-left" class="w-5 h-5"></i>
-    </button>
-    <div class="max-w-5xl max-h-[86vh] flex flex-col items-center gap-3">
-      <img id="lightbox-img" src="" alt="Xem ảnh phóng to" class="max-h-[78vh] max-w-full rounded-xl object-contain border border-zinc-800 shadow-2xl" />
-      <span id="lbCounter" class="rounded-full bg-zinc-900/90 border border-zinc-800 px-3.5 py-1 text-xs font-medium text-zinc-300"></span>
+  <!-- =========================================================
+       GACHA MODAL
+  ========================================================== -->
+  <div id="gacha-modal" class="hidden fixed inset-0 z-[90] flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="w-full max-w-md rounded-2xl border border-zinc-700 bg-[#13131c] p-6 sm:p-7 text-center shadow-2xl fade-up">
+      <div id="gacha-loading" class="py-8 space-y-4">
+        <div class="spinner-ring mx-auto"></div>
+        <h3 class="text-base font-bold uppercase tracking-wider accent-text">Đang rải nhân phẩm...</h3>
+        <p class="text-xs text-zinc-400">Vũ trụ đang lựa chọn tựa game hợp gu nhất cho bạn</p>
+      </div>
+      <div id="gacha-result" class="hidden space-y-4">
+        <span class="inline-block rounded-full bg-pink-500/15 border border-pink-500/30 px-3 py-1 text-xs font-bold accent-text">🎉 TRÚNG MÁNH</span>
+        <img id="gacha-img" src="" alt="Game Art" class="w-full h-52 rounded-xl object-cover border border-zinc-800" />
+        <h3 id="gacha-title" class="text-xl font-bold text-white">Tên Game</h3>
+        <div class="flex gap-2.5 pt-1">
+          <a id="gacha-link" href="#" class="flex-1 rounded-xl accent-grad py-3 text-xs font-bold text-white hover:brightness-110 transition">VÀO CHIẾN LUÔN</a>
+          <button id="closeGachaBtn" type="button" class="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-xs text-zinc-300 hover:text-white cursor-pointer">Đóng</button>
+        </div>
+      </div>
     </div>
-    <button id="lbNextBtn" type="button" aria-label="Ảnh tiếp theo" class="absolute right-3 sm:right-6 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 border border-white/20 text-white hover:bg-white hover:text-black transition cursor-pointer">
-      <i data-lucide="chevron-right" class="w-5 h-5"></i>
-    </button>
   </div>
 
-  <!-- TOAST CONTAINER (REPLACES alert()) -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+  <!-- =========================================================
+       SMART SUGGESTION SETTINGS MODAL
+  ========================================================== -->
+  <div id="suggestModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="w-full max-w-md rounded-2xl border border-zinc-800 bg-[#13131c] p-6 shadow-2xl fade-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-violet-400"></i> Cài đặt Gợi ý Thông minh</h3>
+        <button id="closeSuggestBtn" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-zinc-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-zinc-400 mb-4">Toàn bộ lịch sử chỉ lưu cục bộ trên trình duyệt của bạn, không gửi về máy chủ.</p>
+
+      <div class="divide-y divide-zinc-800/80 text-xs">
+        <label class="flex items-center justify-between py-3 cursor-pointer">
+          <span class="text-zinc-200">Bật hệ thống gợi ý</span>
+          <input type="checkbox" id="enableSuggest" checked class="h-4 w-4 rounded" />
+        </label>
+        <div class="flex items-center justify-between py-3">
+          <span class="text-zinc-200">Số game hiển thị</span>
+          <div class="flex items-center gap-2.5">
+            <input type="range" id="suggestCount" min="3" max="12" value="6" class="w-28" />
+            <strong id="countLabel" class="text-white w-5 text-right">6</strong>
+          </div>
+        </div>
+        <label class="flex items-center justify-between py-3 cursor-pointer">
+          <span class="text-zinc-200">Ẩn bớt game đã xem</span>
+          <input type="checkbox" id="hideSeen" checked class="h-4 w-4 rounded" />
+        </label>
+        <label class="flex items-center justify-between py-3 cursor-pointer">
+          <span class="text-zinc-200">🔀 Ưu tiên thể loại mới lạ</span>
+          <input type="checkbox" id="avoidSimilar" class="h-4 w-4 rounded" />
+        </label>
+      </div>
+
+      <div id="dataStats" class="mt-4 grid grid-cols-2 gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-xs text-zinc-400"></div>
+
+      <div class="mt-5 flex items-center justify-between gap-2">
+        <button id="clearSuggestDataBtn" type="button" class="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 cursor-pointer">Xóa dữ liệu gu</button>
+        <button id="doneSuggestBtn" type="button" class="rounded-xl bg-white px-5 py-2 text-xs font-bold text-black hover:bg-zinc-200 cursor-pointer">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CYBER MUSIC PLAYER (FLOATING BOTTOM-RIGHT)
+  ========================================================== -->
+  <div id="cyberPlayer" class="cyber-player minimized fixed bottom-4 right-4 z-50 w-[310px] sm:w-[330px] h-[240px] rounded-2xl border border-zinc-700/80 shadow-2xl overflow-hidden flex flex-col justify-between">
+    <audio id="audioPlayer"></audio>
+    <div id="playerTopBar" class="relative z-10 flex items-center justify-between gap-2.5 px-3.5 h-12 cursor-pointer select-none">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="visualizer" class="flex items-end gap-0.5 h-4 shrink-0">
+          <span class="visualizer-bar"></span><span class="visualizer-bar"></span><span class="visualizer-bar"></span><span class="visualizer-bar"></span>
+        </div>
+        <span id="trackTitle" class="text-xs font-bold text-white truncate">Đang tải nhạc...</span>
+      </div>
+      <button id="minBtn" type="button" aria-label="Thu gọn/Mở rộng trình phát" class="text-xs text-zinc-300 hover:text-white px-1 cursor-pointer">▲</button>
+    </div>
+
+    <div class="player-body relative z-10 px-4 pb-4 space-y-3">
+      <div class="flex items-center justify-center gap-4">
+        <button id="prevTrackBtn" type="button" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white hover:border-pink-400 transition cursor-pointer">⏮</button>
+        <button id="playPauseBtn" type="button" class="flex h-11 w-11 items-center justify-center rounded-full accent-grad text-white text-base shadow-lg hover:brightness-110 transition cursor-pointer">▶</button>
+        <button id="nextTrackBtn" type="button" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white hover:border-pink-400 transition cursor-pointer">⏭</button>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 text-[11px] text-zinc-300">
+          <span id="currentTime" class="w-8">0:00</span>
+          <input type="range" id="progressBar" value="0" min="0" max="100" step="1" class="flex-1 h-1" />
+          <span id="durationTime" class="w-8 text-right">0:00</span>
+        </div>
+        <div class="flex items-center justify-end gap-2 text-[11px] text-zinc-300">
+          <span>🔊</span>
+          <input type="range" id="volumeBar" value="80" min="0" max="100" step="1" class="w-24 h-1" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCROLL TO TOP BUTTON -->
+  <button id="scrollTopBtn" type="button" aria-label="Lên đầu trang" class="hidden fixed bottom-4 left-4 z-40 flex h-11 w-11 items-center justify-center rounded-full accent-grad text-white shadow-xl hover:brightness-110 transition cursor-pointer">
+    <i data-lucide="chevron-up" class="w-5 h-5"></i>
+  </button>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-16 right-4 z-[120] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
+    /* =========================================================
+       HPGVH18 STUDIO — CORE ENGINE (FIXED & OPTIMIZED)
+    ========================================================== */
     const API_LINK = "https://script.google.com/macros/s/AKfycbxR9GHNt0VKxf3pkdcpU4J8_YJkyIIabAVXy_8TKNIpSG00rdQEagOP1LjQtREQnpWCAw/exec";
+    const SUGGEST_STORAGE = "hpgvh18_suggest_v1";
+    const BEHAVIOR_STORAGE = "hpgvh18_behavior_v1";
+    const WEIGHT = { tags: 0.60, author: 0.12, sizeClose: 0.08, coView: 0.10, freshness: 0.10 };
 
-    let isNsfwHidden = true;
-    let galleryImages = [];
-    let currentLightboxIndex = 0;
+    let suggestConfig = loadSuggestConfig();
+    let behavior = loadBehavior();
+    let allGamesMap = {};
+    let currentThemeMode = 'nsfw';
+    let currentActiveTag = 'all';
+    let currentSearchQuery = '';
+    let slides = [];
+    let dots = [];
+    let currentSlideIndex = 0;
+    let slideInterval = null;
 
     function refreshIcons() {
       if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
@@ -271,247 +526,502 @@
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function showToast(msg, withUnlockBtn = false) {
+    function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
-      el.className = 'pointer-events-auto flex items-center gap-3 rounded-xl border border-pink-500/40 bg-[#14141d]/95 backdrop-blur-md px-4 py-3 text-xs font-medium text-zinc-100 shadow-2xl fade-up';
-      el.innerHTML = `<span>${escapeHtml(msg)}</span>${withUnlockBtn ? '<button type="button" class="toast-unlock-btn rounded-lg bg-pink-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-pink-500 cursor-pointer">Mở ngay</button>' : ''}`;
+      const border = type === 'warn' ? 'border-amber-500/40 text-amber-200' : 'border-pink-500/40 text-zinc-100';
+      el.className = `pointer-events-auto rounded-xl border ${border} bg-[#14141d]/95 backdrop-blur-md px-4 py-2.5 text-xs font-medium shadow-2xl fade-up`;
+      el.textContent = msg;
       container.appendChild(el);
-      if (withUnlockBtn) {
-        el.querySelector('.toast-unlock-btn').addEventListener('click', () => {
-          setNsfwState(false);
-          el.remove();
-        });
-      }
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 3200);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2600);
     }
 
-    function setNsfwState(hidden) {
-      isNsfwHidden = hidden;
-      document.querySelectorAll('.img-nsfw').forEach(img => {
-        img.classList.toggle('revealed', !isNsfwHidden);
+    /* ---------- STORAGE & AI SUGGESTIONS ---------- */
+    function loadSuggestConfig() {
+      try {
+        return Object.assign({ enabled: true, count: 6, hideSeen: true, avoidSimilar: false, expireDays: 60 },
+          JSON.parse(localStorage.getItem(SUGGEST_STORAGE) || "{}"));
+      } catch (e) {
+        return { enabled: true, count: 6, hideSeen: true, avoidSimilar: false, expireDays: 60 };
+      }
+    }
+    function saveSuggestConfig() {
+      try { localStorage.setItem(SUGGEST_STORAGE, JSON.stringify(suggestConfig)); } catch (e) {}
+    }
+
+    function loadBehavior() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(BEHAVIOR_STORAGE) || "{}");
+        const now = Date.now(), maxAge = suggestConfig.expireDays * 86400000;
+        raw.history = Object.fromEntries(Object.entries(raw.history || {}).filter(([, v]) => now - v.lastSeen < maxAge));
+        raw.favorites = raw.favorites || [];
+        raw.tagFreq = raw.tagFreq || {};
+        raw.coViewMatrix = raw.coViewMatrix || {};
+        localStorage.setItem(BEHAVIOR_STORAGE, JSON.stringify(raw));
+        return raw;
+      } catch (e) {
+        return { history: {}, favorites: [], tagFreq: {}, coViewMatrix: {} };
+      }
+    }
+    function saveBehavior() {
+      try { localStorage.setItem(BEHAVIOR_STORAGE, JSON.stringify(behavior)); } catch (e) {}
+    }
+
+    function logViewGame(gameId) {
+      if (!suggestConfig.enabled) return;
+      const now = Date.now(), p = behavior.history[gameId];
+      behavior.history[gameId] = { count: (p?.count || 0) + 1, lastSeen: now, firstSeen: p?.firstSeen || now };
+      const tags = (allGamesMap[gameId]?.tags || "").toLowerCase().split(/\s+/).filter(Boolean);
+      tags.forEach(t => behavior.tagFreq[t] = (behavior.tagFreq[t] || 0) + 1);
+      const recent = Object.entries(behavior.history).sort((a, b) => b[1].lastSeen - a[1].lastSeen).slice(0, 5).map(([id]) => id);
+      recent.forEach(a => {
+        if (a === gameId) return;
+        behavior.coViewMatrix[a] = behavior.coViewMatrix[a] || {};
+        behavior.coViewMatrix[gameId] = behavior.coViewMatrix[gameId] || {};
+        behavior.coViewMatrix[a][gameId] = (behavior.coViewMatrix[a][gameId] || 0) + 1;
+        behavior.coViewMatrix[gameId][a] = (behavior.coViewMatrix[gameId][a] || 0) + 1;
       });
-      const btn = document.getElementById('nsfw-btn');
-      const icon = document.getElementById('nsfw-icon');
-      const txt = document.getElementById('nsfw-text');
-      if (isNsfwHidden) {
-        icon.textContent = '🙈';
-        txt.textContent = 'Vượt tường lửa 18+';
-        btn.className = 'inline-flex items-center gap-2 rounded-xl border border-pink-500/60 bg-pink-500/10 px-3.5 py-2 text-xs font-bold text-pink-200 hover:bg-pink-500/20 transition cursor-pointer';
+      saveBehavior();
+    }
+
+    function jaccard(a, b) {
+      if (!a.length || !b.length) return 0;
+      const intersect = a.filter(x => b.includes(x)).length;
+      return intersect / (a.length + b.length - intersect);
+    }
+
+    function calcScore(A, B, mode = "normal") {
+      if (A.id === B.id) return -999;
+      const tA = (A.tags || "").toLowerCase().split(/\s+/).filter(Boolean);
+      const tB = (B.tags || "").toLowerCase().split(/\s+/).filter(Boolean);
+      let s = 0;
+      s += WEIGHT.tags * jaccard(tA, tB);
+      s += WEIGHT.author * ((A.author || "").toLowerCase() === (B.author || "").toLowerCase() ? 1 : 0);
+      const sA = parseFloat(A.game_size || A.size || "0"), sB = parseFloat(B.game_size || B.size || "0");
+      if (sA && sB) s += WEIGHT.sizeClose * (Math.min(sA, sB) / Math.max(sA, sB));
+      s += WEIGHT.coView * Math.min(1, (behavior.coViewMatrix[A.id]?.[B.id] || 0) / 5);
+      s += WEIGHT.freshness * Math.min(1, Object.keys(behavior.history).length / 10);
+      if (mode === "diverse") { const tj = jaccard(tA, tB); s = s * (1 - tj) + (1 - tj) * 0.7; }
+      if (suggestConfig.hideSeen) {
+        if (behavior.history[B.id]) s -= 0.85;
+        if (behavior.favorites.includes(B.id)) s -= 0.4;
+      }
+      return +s.toFixed(4);
+    }
+
+    function getSuggestForYou() {
+      const games = Object.values(allGamesMap);
+      if (Object.keys(behavior.history).length < 2) return [];
+      const topTags = Object.entries(behavior.tagFreq).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t]) => t).join(" ");
+      const mode = suggestConfig.avoidSimilar ? "diverse" : "normal";
+      return games.map(g => ({ game: g, score: calcScore({ id: "__me__", tags: topTags }, g, mode) }))
+        .sort((a, b) => b.score - a.score).slice(0, suggestConfig.count).filter(x => x.score > 0.05);
+    }
+
+    function getRelated(gameId) {
+      const base = allGamesMap[gameId];
+      if (!base) return [];
+      const mode = suggestConfig.avoidSimilar ? "diverse" : "normal";
+      return Object.values(allGamesMap).map(g => ({ game: g, score: calcScore(base, g, mode) }))
+        .sort((a, b) => b.score - a.score).slice(0, suggestConfig.count).filter(x => x.score > 0.08);
+    }
+
+    /* ---------- CARD RENDERER ---------- */
+    function renderCardHTML(g, score = 0, isSuggestBlock = false) {
+      const tagArr = (g.tags || "").split(/\s+/).filter(Boolean);
+      const tagsHtml = tagArr.slice(0, 4).map(t => `<span class="rounded-md border border-zinc-800 bg-zinc-900/90 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-300">${escapeHtml(t)}</span>`).join("");
+      const badgeHtml = isSuggestBlock && score > 0
+        ? `<span class="absolute top-3 left-3 z-10 rounded-full bg-black/80 border border-pink-500/60 px-2.5 py-0.5 text-[10px] font-bold text-pink-300 backdrop-blur-md">${Math.max(5, Math.round(score * 100))}% hợp gu</span>`
+        : (g.game_version || g.version ? `<span class="absolute top-3 left-3 z-10 rounded-md bg-black/75 border border-white/15 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">v${escapeHtml(g.game_version || g.version)}</span>` : '');
+      const shareUrl = `https://quycai.github.io/chi-tiet.html?id=${encodeURIComponent(g.id)}`;
+      const sizeStr = g.game_size || g.size || 'PC';
+
+      return `
+        <article class="game-card group flex flex-col overflow-hidden rounded-2xl" data-tags="${escapeHtml((g.tags || '').toLowerCase())}" data-search="${escapeHtml((g.title + ' ' + (g.author || '') + ' ' + (g.tags || '')).toLowerCase())}" data-id="${escapeHtml(g.id)}">
+          <div class="relative aspect-video w-full overflow-hidden bg-zinc-900">
+            ${badgeHtml}
+            <button type="button" data-share-title="${escapeHtml(g.title)}" data-share-url="${shareUrl}" title="Chia sẻ liên kết" class="share-btn absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 border border-white/15 text-zinc-200 hover:bg-pink-600 hover:border-pink-400 hover:text-white transition cursor-pointer backdrop-blur-md">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            </button>
+            <a href="chi-tiet.html?id=${encodeURIComponent(g.id)}" data-log-view="${escapeHtml(g.id)}" class="block h-full w-full">
+              <img src="${escapeHtml(g.cover)}" alt="${escapeHtml(g.title)}" loading="lazy" class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="card-overlay absolute inset-0"></div>
+            </a>
+          </div>
+          <div class="flex flex-1 flex-col p-4">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400 mb-1">
+              <span class="truncate font-medium accent2-text">${escapeHtml(g.author || 'Đang cập nhật')}</span>
+              <span class="shrink-0 text-zinc-400">${escapeHtml(sizeStr)}</span>
+            </div>
+            <a href="chi-tiet.html?id=${encodeURIComponent(g.id)}" data-log-view="${escapeHtml(g.id)}" class="text-base font-bold text-white group-hover:text-pink-300 transition line-clamp-1">
+              ${escapeHtml(g.title)}
+            </a>
+            <div class="mt-2.5 flex flex-wrap gap-1.5 flex-1 content-start">${tagsHtml}</div>
+            <a href="chi-tiet.html?id=${encodeURIComponent(g.id)}" data-log-view="${escapeHtml(g.id)}" class="mt-4 block w-full rounded-xl bg-white py-2.5 text-center text-xs font-bold text-black hover:bg-zinc-200 transition">
+              Xem chi tiết &amp; Tải Patch
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderSuggestions() {
+      const wrap = document.getElementById("suggestForYou");
+      const list = document.getElementById("suggestList");
+      if (!suggestConfig.enabled) { wrap.classList.add("hidden"); return; }
+      const items = getSuggestForYou();
+      if (!items.length) {
+        wrap.classList.add("hidden");
       } else {
-        icon.textContent = '👁️';
-        txt.textContent = 'Đã tắt tường lửa 18+';
-        btn.className = 'inline-flex items-center gap-2 rounded-xl border border-violet-500/60 bg-violet-500/15 px-3.5 py-2 text-xs font-bold text-violet-200 hover:bg-violet-500/25 transition cursor-pointer';
+        wrap.classList.remove("hidden");
+        list.innerHTML = items.map(({ game, score }) => renderCardHTML(game, score, true)).join("");
+        refreshIcons();
       }
     }
 
-    /* ---------- LIGHTBOX ---------- */
-    function openLightbox(index) {
-      if (!galleryImages.length) return;
-      currentLightboxIndex = index;
-      renderLightbox();
-      document.getElementById('lightbox').classList.remove('hidden');
-      refreshIcons();
-    }
-    function renderLightbox() {
-      document.getElementById('lightbox-img').src = galleryImages[currentLightboxIndex];
-      document.getElementById('lbCounter').textContent = `Ảnh ${currentLightboxIndex + 1} / ${galleryImages.length}`;
-      const multi = galleryImages.length > 1;
-      document.getElementById('lbPrevBtn').classList.toggle('hidden', !multi);
-      document.getElementById('lbNextBtn').classList.toggle('hidden', !multi);
-    }
-    function stepLightbox(dir) {
-      if (!galleryImages.length) return;
-      currentLightboxIndex = (currentLightboxIndex + dir + galleryImages.length) % galleryImages.length;
-      renderLightbox();
-    }
-
-    document.getElementById('lbCloseBtn').addEventListener('click', () => document.getElementById('lightbox').classList.add('hidden'));
-    document.getElementById('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') e.target.classList.add('hidden'); });
-    document.getElementById('lbPrevBtn').addEventListener('click', () => stepLightbox(-1));
-    document.getElementById('lbNextBtn').addEventListener('click', () => stepLightbox(1));
-    document.addEventListener('keydown', e => {
-      const lb = document.getElementById('lightbox');
-      if (lb.classList.contains('hidden')) return;
-      if (e.key === 'Escape') lb.classList.add('hidden');
-      else if (e.key === 'ArrowLeft') stepLightbox(-1);
-      else if (e.key === 'ArrowRight') stepLightbox(1);
-    });
-
-    /* ---------- LOAD GAME DATA ---------- */
-    document.addEventListener("DOMContentLoaded", () => {
-      refreshIcons();
-      const urlParams = new URLSearchParams(window.location.search);
-      const gameId = urlParams.get('id');
-
-      if (!gameId) {
-        document.getElementById('ui-title').textContent = "Không tìm thấy mã game — đang quay lại...";
-        setTimeout(() => { window.location.href = 'index.html'; }, 1500);
-        return;
+    function renderRelated(gameId) {
+      const wrap = document.getElementById("suggestRelated");
+      const list = document.getElementById("relatedList");
+      const items = getRelated(gameId);
+      if (items.length) {
+        wrap.classList.remove("hidden");
+        list.innerHTML = items.map(({ game, score }) => renderCardHTML(game, score, true)).join("");
+        refreshIcons();
       }
+    }
 
-      fetch(API_LINK)
-        .then(res => res.json())
-        .then(dbGame => {
-          const data = dbGame[gameId];
-          if (!data) {
-            document.getElementById('ui-title').textContent = "Không tìm thấy hồ sơ game này";
-            return;
-          }
+    /* ---------- OPTIMIZED SINGLE-PASS FILTER (O(N)) ---------- */
+    function applyFilters() {
+      const cards = document.querySelectorAll('#game-list .game-card');
+      const q = currentSearchQuery.trim().toLowerCase();
+      let visibleCount = 0;
 
-          document.getElementById('page-title').textContent = `${data.title} | HPGVH18`;
-          document.getElementById('ui-title').textContent = data.title;
-          document.getElementById('ui-author-top').textContent = `Tác giả: ${data.author || 'Đang cập nhật'}`;
-          document.getElementById('ui-cover').src = data.cover;
-          document.getElementById('ui-desc').textContent = data.desc || 'Chưa có mô tả cốt truyện.';
+      cards.forEach(card => {
+        const cardTags = card.dataset.tags || "";
+        const cardSearch = card.dataset.search || "";
 
-          document.getElementById('meta-size').textContent = data.game_size || data.size || 'Đang cập nhật';
-          document.getElementById('meta-author').textContent = data.author || 'Đang cập nhật';
-          document.getElementById('meta-version').textContent = data.game_version || data.version || 'Đang cập nhật';
+        let themeMatch = false;
+        if (currentThemeMode === 'horror') themeMatch = cardTags.includes('kinh-di');
+        else if (currentThemeMode === 'vietnam') themeMatch = true;
+        else themeMatch = !cardTags.includes('kinh-di');
 
-          if (data.tags) {
-            const tagsHtml = data.tags.split(/\s+/).filter(Boolean)
-              .map(tag => `<span class="rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-300">${escapeHtml(tag)}</span>`).join('');
-            document.getElementById('meta-tags-list').innerHTML = tagsHtml;
-          }
+        const tagMatch = (currentActiveTag === 'all' || cardTags.includes(currentActiveTag));
+        const searchMatch = (!q || cardSearch.includes(q));
 
-          // Original Game Link
-          const gameBtn = document.getElementById('dl-game-btn');
-          const gameLink = data.game_link || data.driveLink;
-          if (gameLink) {
-            gameBtn.href = gameLink;
-            document.getElementById('dl-game-info').textContent = `Phiên bản: v${data.game_version || data.version || '?'} • Nặng: ${data.game_size || data.size || '?'}`;
-          } else {
-            gameBtn.removeAttribute('href');
-            gameBtn.classList.add('opacity-50', 'pointer-events-none');
-            gameBtn.innerHTML = `<span class="text-sm font-bold">🎮 CHƯA CÓ LINK GAME GỐC</span><span class="text-[11px] text-zinc-400 mt-1">Vui lòng quay lại sau</span>`;
-          }
+        const show = themeMatch && tagMatch && searchMatch;
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visibleCount++;
+      });
 
-          // Patch Data JSON + Changelog History
-          const patchContainer = document.getElementById('patch-history-container');
-          const patchList = document.getElementById('patch-list');
-          const patchBtn = document.getElementById('dl-patch-btn');
-          try {
-            let patches = [];
-            if (data.patch_data) {
-              patches = typeof data.patch_data === 'string' ? JSON.parse(data.patch_data) : data.patch_data;
-            }
-            if (Array.isArray(patches) && patches.length > 0) {
-              const latest = patches[0];
-              patchBtn.href = latest.link;
-              document.getElementById('dl-patch-info').textContent = `Bản Patch: ${latest.version} • Cập nhật: ${latest.date}`;
+      document.getElementById('visibleCountLabel').textContent = `Hiển thị ${visibleCount} / ${cards.length} tựa game`;
+    }
 
-              if (patches.length > 1) {
-                patchContainer.classList.remove('hidden');
-                patchList.innerHTML = patches.slice(1).map(p => `
-                  <div class="flex flex-wrap items-center justify-between gap-3 py-2.5 text-xs">
-                    <div>
-                      <strong class="text-violet-300">${escapeHtml(p.version)}</strong>
-                      <span class="text-zinc-500 ml-1">(${escapeHtml(p.date)})</span>
-                      <p class="text-zinc-400 mt-0.5">${escapeHtml(p.changelog || '')}</p>
+    function selectZone(mode) {
+      currentThemeMode = mode;
+      document.body.classList.remove('blood-theme', 'vietnam-theme');
+      if (mode === 'horror') document.body.classList.add('blood-theme');
+      if (mode === 'vietnam') document.body.classList.add('vietnam-theme');
+
+      document.querySelectorAll('.zone-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.zone === mode);
+      });
+
+      const zoneNames = { nsfw: 'KHU 18+ NEON', horror: 'KHU KINH DỊ', vietnam: 'THEME VIỆT NAM (TẤT CẢ)' };
+      document.getElementById('activeZoneBadge').textContent = zoneNames[mode] || 'KHU 18+ NEON';
+      applyFilters();
+    }
+
+    /* ---------- SLIDER (DECLARED LET PROPERLY) ---------- */
+    function showSlide(n) {
+      if (!slides.length) return;
+      slides.forEach(s => s.classList.remove('active'));
+      dots.forEach(d => d.classList.remove('active', 'w-8', 'bg-white'));
+      dots.forEach(d => d.classList.add('w-3', 'bg-white/35'));
+
+      currentSlideIndex = (n + slides.length) % slides.length;
+      slides[currentSlideIndex].classList.add('active');
+      if (dots[currentSlideIndex]) {
+        dots[currentSlideIndex].classList.remove('w-3', 'bg-white/35');
+        dots[currentSlideIndex].classList.add('active', 'w-8', 'bg-white');
+      }
+    }
+    function changeSlide(step) { showSlide(currentSlideIndex + step); resetSlideTimer(); }
+    function resetSlideTimer() {
+      if (slideInterval) clearInterval(slideInterval);
+      if (slides.length > 1) slideInterval = setInterval(() => showSlide(currentSlideIndex + 1), 5000);
+    }
+    function initDynamicSlider() {
+      slides = Array.from(document.querySelectorAll('.slide'));
+      dots = Array.from(document.querySelectorAll('.slider-dot'));
+      if (!slides.length) return;
+      showSlide(0);
+      resetSlideTimer();
+    }
+
+    /* ---------- FETCH DATA FROM GOOGLE SHEETS API ---------- */
+    fetch(API_LINK)
+      .then(res => res.json())
+      .then(data => {
+        const gameIds = Object.keys(data).reverse();
+        gameIds.forEach(id => { allGamesMap[id] = { id, ...data[id] }; });
+
+        let cardsHtml = '';
+        let slidesHtml = '';
+        let dotsHtml = '';
+
+        gameIds.forEach((id, index) => {
+          const game = allGamesMap[id];
+          cardsHtml += renderCardHTML(game, 0, false);
+
+          if (index < 8) {
+            slidesHtml += `
+              <div class="slide ${index === 0 ? 'active' : ''}">
+                <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.title)}" class="absolute inset-0 h-full w-full object-cover object-top" />
+                <div class="hero-overlay absolute inset-0"></div>
+                <div class="relative z-10 mx-auto flex h-full max-w-[1400px] flex-col justify-center px-4 sm:px-6 pb-10">
+                  <div class="max-w-2xl space-y-3.5">
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-zinc-300">
+                      <span>HPGVH18 • TIÊU ĐIỂM</span>
+                      ${game.game_version || game.version ? `<span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] text-white">v${escapeHtml(game.game_version || game.version)}</span>` : ''}
+                      ${game.game_size || game.size ? `<span class="rounded-full bg-pink-500/20 border border-pink-500/40 px-2.5 py-0.5 text-[10px] text-pink-200">${escapeHtml(game.game_size || game.size)}</span>` : ''}
                     </div>
-                    <a href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-[11px] font-bold text-white hover:border-violet-500 transition">Tải bản cũ</a>
+                    <h1 class="font-editorial text-3xl sm:text-5xl font-normal leading-tight text-white drop-shadow-md">
+                      ${escapeHtml(game.title)}
+                    </h1>
+                    <p class="text-xs sm:text-sm leading-relaxed text-zinc-300 line-clamp-2 max-w-xl">
+                      ${escapeHtml(game.desc || 'Bản Việt Hóa tuyển chọn từ HPGVH18 Studio.')}
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                      <a href="chi-tiet.html?id=${encodeURIComponent(id)}" data-log-view="${escapeHtml(id)}" class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-black hover:bg-zinc-200 transition shadow-lg">
+                        Xem game &amp; Tải Patch
+                      </a>
+                      <a href="#game-section-anchor" class="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-black/40 backdrop-blur-sm px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-white/10 transition">
+                        Mở kho game
+                      </a>
+                    </div>
                   </div>
-                `).join('');
-              }
-            } else {
-              patchBtn.removeAttribute('href');
-              patchBtn.classList.add('opacity-50', 'pointer-events-none');
-              patchBtn.innerHTML = `<span class="text-sm font-bold">🇻🇳 CHƯA CÓ PATCH VIỆT HÓA</span><span class="text-[11px] text-zinc-300 mt-1">Đang trong quá trình dịch thuật</span>`;
-            }
-          } catch (e) {
-            patchBtn.removeAttribute('href');
-            patchBtn.classList.add('opacity-50', 'pointer-events-none');
-            document.getElementById('dl-patch-info').textContent = "Lỗi đọc dữ liệu Patch JSON";
-          }
-
-          // Gallery + Hero Banner (gallery[0] = hero banner, gallery[1..] = gallery)
-          const galleryEl = document.getElementById('ui-gallery');
-          const heroBanner = document.getElementById('ui-hero-banner');
-          let rawArr = [];
-          if (data.gallery && typeof data.gallery === 'string') rawArr = data.gallery.split(',').map(x => x.trim()).filter(Boolean);
-          else if (Array.isArray(data.gallery)) rawArr = data.gallery.map(x => String(x).trim()).filter(Boolean);
-
-          if (rawArr.length > 0) {
-            heroBanner.src = rawArr[0];
-            heroBanner.classList.remove('hidden');
-            galleryImages = rawArr.slice(1);
-          } else if (data.cover) {
-            heroBanner.src = data.cover;
-            heroBanner.classList.remove('hidden');
-            galleryImages = [];
-          }
-
-          document.getElementById('gallery-count').textContent = galleryImages.length ? `(${galleryImages.length} ảnh)` : '';
-          if (galleryImages.length) {
-            galleryEl.innerHTML = galleryImages.map((src, idx) => `
-              <div class="group relative aspect-video overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 cursor-pointer" data-gallery-idx="${idx}">
-                <img src="${escapeHtml(src)}" alt="Ảnh minh họa ${idx + 1}" loading="lazy" class="img-nsfw h-full w-full object-cover" />
+                </div>
               </div>
-            `).join('');
-          } else {
-            galleryEl.innerHTML = `<p class="col-span-full text-xs text-zinc-500">Chưa có hình ảnh bổ sung.</p>`;
+            `;
+            dotsHtml += `<button type="button" data-slide-to="${index}" aria-label="Slide ${index + 1}" class="slider-dot h-1.5 w-3 rounded-full bg-white/35 transition-all cursor-pointer"></button>`;
           }
-
-          // Related Games
-          const otherIds = Object.keys(dbGame).filter(id => id !== gameId).sort(() => 0.5 - Math.random()).slice(0, 3);
-          const relEl = document.getElementById('related-games-list');
-          if (otherIds.length) {
-            relEl.innerHTML = otherIds.map(rId => {
-              const r = dbGame[rId];
-              return `
-                <a href="chi-tiet.html?id=${encodeURIComponent(rId)}" class="group overflow-hidden rounded-2xl border border-zinc-800 bg-[#12121a] hover:border-pink-500/60 transition flex flex-col">
-                  <div class="aspect-video overflow-hidden bg-zinc-900">
-                    <img src="${escapeHtml(r.cover)}" alt="${escapeHtml(r.title)}" loading="lazy" class="h-full w-full object-cover group-hover:scale-105 transition duration-500" />
-                  </div>
-                  <div class="p-4 flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3 class="text-sm font-bold text-white group-hover:text-pink-300 transition line-clamp-1">${escapeHtml(r.title)}</h3>
-                      <p class="text-[11px] text-zinc-400 mt-1">Tác giả: ${escapeHtml(r.author || 'Đang cập nhật')}</p>
-                    </div>
-                    <span class="mt-3 block rounded-lg bg-zinc-900 border border-zinc-800 py-2 text-center text-xs font-bold text-zinc-200 group-hover:bg-white group-hover:text-black transition">Xem hồ sơ</span>
-                  </div>
-                </a>
-              `;
-            }).join('');
-          } else {
-            relEl.innerHTML = `<p class="col-span-full text-xs text-zinc-500">Kho dữ liệu chưa đủ game để gợi ý.</p>`;
-          }
-
-          refreshIcons();
-        })
-        .catch(() => {
-          document.getElementById('ui-title').textContent = "Mất kết nối máy chủ dữ liệu";
         });
-    });
 
-    // NSFW toggle & gallery click (no alert()!)
-    document.getElementById('nsfw-btn').addEventListener('click', () => setNsfwState(!isNsfwHidden));
-    document.getElementById('ui-gallery').addEventListener('click', e => {
-      const tile = e.target.closest('[data-gallery-idx]');
-      if (!tile) return;
-      if (isNsfwHidden) {
-        showToast('Ảnh đang bật tường lửa 18+. Hãy bấm "Vượt tường lửa 18+" trước nhé!', true);
+        document.getElementById('game-list').innerHTML = cardsHtml || `<div class="col-span-full rounded-2xl border border-zinc-800 bg-[#111117] p-10 text-center text-sm text-zinc-400">Chưa có game nào trên máy chủ.</div>`;
+        document.getElementById('dynamic-slides-container').innerHTML = slidesHtml;
+        document.getElementById('dynamic-dots-container').innerHTML = dotsHtml;
+
+        refreshIcons();
+        applyFilters();
+        initDynamicSlider();
+        renderSuggestions();
+
+        const urlId = new URLSearchParams(location.search).get("id");
+        if (urlId) { logViewGame(urlId); renderRelated(urlId); }
+      })
+      .catch(err => {
+        document.getElementById('game-list').innerHTML = `<div class="col-span-full rounded-2xl border border-rose-500/30 bg-rose-950/20 p-10 text-center text-sm text-rose-300">Không thể kết nối máy chủ dữ liệu. Vui lòng kiểm tra lại API_LINK hoặc thử tải lại trang.</div>`;
+        console.error(err);
+      });
+
+    /* ---------- GACHA ---------- */
+    function rollGacha() {
+      const visibleGames = Array.from(document.querySelectorAll('#game-list .game-card')).filter(c => c.style.display !== 'none');
+      if (!visibleGames.length) {
+        showToast('Hiện không có game nào trong khu vực/bộ lọc này để quay!', 'warn');
         return;
       }
-      openLightbox(Number(tile.dataset.galleryIdx));
-    });
+      const modal = document.getElementById('gacha-modal');
+      modal.classList.remove('hidden');
+      document.getElementById('gacha-loading').classList.remove('hidden');
+      document.getElementById('gacha-result').classList.add('hidden');
 
-    // FAQ Toggle
-    document.getElementById('faqToggleBtn').addEventListener('click', () => {
-      document.getElementById('faqContent').classList.toggle('hidden');
-      document.getElementById('faqToggleIcon').classList.toggle('rotate-180');
-    });
+      setTimeout(() => {
+        const winner = visibleGames[Math.floor(Math.random() * visibleGames.length)];
+        const gId = winner.dataset.id;
+        const g = allGamesMap[gId];
+        document.getElementById('gacha-img').src = g ? g.cover : winner.querySelector('img').src;
+        document.getElementById('gacha-title').textContent = g ? g.title : 'Game bí ẩn';
+        document.getElementById('gacha-link').href = `chi-tiet.html?id=${encodeURIComponent(gId)}`;
+        document.getElementById('gacha-loading').classList.add('hidden');
+        document.getElementById('gacha-result').classList.remove('hidden');
+      }, 1300);
+    }
 
-    // Copy password
-    document.getElementById('copy-pass-btn').addEventListener('click', () => {
-      const done = () => showToast('Đã sao chép mật khẩu giải nén: hpgvh18');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText('hpgvh18').then(done).catch(done);
+    /* ---------- MUSIC PLAYER ---------- */
+    const playlist = [
+      { title: "🎵 Mashup Mùa Thu Và Lời Xin Lỗi", src: "https://files.catbox.moe/gphcaw.mp3", img: "https://i.postimg.cc/50y2SgJJ/6ef39f35202950c5d2432a3e182c7ce4.jpg" },
+      { title: "🔥 Những Lời Dối Gian (Remix)", src: "https://files.catbox.moe/6i8lwb.mp3", img: "https://i.postimg.cc/G2tmxKRr/95b8b05fbd482e62f5a51393ff8ae71c.jpg" },
+      { title: "🎧 Liều Thuốc Cho Trái Tim (Remix)", src: "https://files.catbox.moe/kt3sov.mp3", img: "https://i.postimg.cc/Jn0z5x8L/32e5d81d5350da6382be9ac3b765793b.jpg" }
+    ];
+    let trackIndex = 0;
+    const audio = document.getElementById("audioPlayer");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const cyberPlayer = document.getElementById("cyberPlayer");
+    const visualizer = document.getElementById("visualizer");
+
+    function formatTime(t) {
+      const m = Math.floor(t / 60), s = Math.floor(t % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+    function loadTrack(idx) {
+      audio.src = playlist[idx].src;
+      document.getElementById("trackTitle").textContent = playlist[idx].title;
+      cyberPlayer.style.backgroundImage = `url('${playlist[idx].img}')`;
+      audio.load();
+    }
+    function togglePlay() {
+      if (audio.paused) {
+        audio.play().then(() => {
+          playPauseBtn.textContent = "⏸";
+          visualizer.classList.add("playing");
+        }).catch(() => showToast('Trình duyệt chặn tự phát nhạc, bấm lại nút ▶ để nghe.', 'warn'));
       } else {
-        done();
+        audio.pause();
+        playPauseBtn.textContent = "▶";
+        visualizer.classList.remove("playing");
+      }
+    }
+    loadTrack(trackIndex);
+    audio.volume = 0.8;
+
+    /* ---------- EVENT LISTENERS ---------- */
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        if (localStorage.getItem('isAdult') === 'true') {
+          document.getElementById('age-warning-overlay').classList.add('hidden');
+        }
+      } catch (e) {}
+      refreshIcons();
+    });
+
+    document.getElementById('btn-yes').addEventListener('click', () => {
+      try { localStorage.setItem('isAdult', 'true'); } catch (e) {}
+      document.getElementById('age-warning-overlay').classList.add('hidden');
+    });
+    document.getElementById('btn-no').addEventListener('click', () => {
+      window.location.href = "https://www.google.com";
+    });
+    document.getElementById('footerReopenAgeBtn').addEventListener('click', () => {
+      document.getElementById('age-warning-overlay').classList.remove('hidden');
+    });
+
+    document.querySelectorAll('.zone-pill').forEach(btn => {
+      btn.addEventListener('click', () => selectZone(btn.dataset.zone));
+    });
+
+    document.querySelectorAll('.tag-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentActiveTag = btn.dataset.filter.toLowerCase();
+        applyFilters();
+      });
+    });
+
+    const syncSearch = (val) => {
+      currentSearchQuery = val;
+      document.getElementById('search').value = val;
+      document.getElementById('navSearchInput').value = val;
+      applyFilters();
+    };
+    document.getElementById('search').addEventListener('input', e => syncSearch(e.target.value));
+    document.getElementById('navSearchInput').addEventListener('input', e => syncSearch(e.target.value));
+
+    document.getElementById('sliderPrevBtn').addEventListener('click', () => changeSlide(-1));
+    document.getElementById('sliderNextBtn').addEventListener('click', () => changeSlide(1));
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+      else if (e.key === 'ArrowRight') changeSlide(1);
+    });
+
+    document.getElementById('navGachaBtn').addEventListener('click', rollGacha);
+    document.getElementById('mainGachaBtn').addEventListener('click', rollGacha);
+    document.getElementById('closeGachaBtn').addEventListener('click', () => document.getElementById('gacha-modal').classList.add('hidden'));
+    document.getElementById('gacha-modal').addEventListener('click', e => { if (e.target.id === 'gacha-modal') e.target.classList.add('hidden'); });
+
+    // Suggest Modal
+    function openSuggestSettings() {
+      document.getElementById("enableSuggest").checked = suggestConfig.enabled;
+      document.getElementById("suggestCount").value = suggestConfig.count;
+      document.getElementById("countLabel").textContent = suggestConfig.count;
+      document.getElementById("hideSeen").checked = suggestConfig.hideSeen;
+      document.getElementById("avoidSimilar").checked = suggestConfig.avoidSimilar;
+      document.getElementById("avoidSimilarMode").checked = suggestConfig.avoidSimilar;
+      document.getElementById("dataStats").innerHTML = `
+        <div>🎬 Đã xem: <strong class="text-white">${Object.keys(behavior.history).length}</strong></div>
+        <div>🏷️ Tag đã học: <strong class="text-white">${Object.keys(behavior.tagFreq).length}</strong></div>
+        <div class="col-span-2">🔗 Mạng tương quan: <strong class="accent-text">${Object.keys(behavior.coViewMatrix).length} liên kết</strong></div>
+      `;
+      document.getElementById("suggestModal").classList.remove("hidden");
+      refreshIcons();
+    }
+    document.getElementById('openSuggestBtn').addEventListener('click', openSuggestSettings);
+    document.getElementById('closeSuggestBtn').addEventListener('click', () => document.getElementById('suggestModal').classList.add('hidden'));
+    document.getElementById('doneSuggestBtn').addEventListener('click', () => document.getElementById('suggestModal').classList.add('hidden'));
+    document.getElementById('clearSuggestDataBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(BEHAVIOR_STORAGE); } catch (e) {}
+      behavior = loadBehavior();
+      renderSuggestions();
+      openSuggestSettings();
+      showToast('Đã xóa sạch dữ liệu gu gợi ý!');
+    });
+    document.getElementById("enableSuggest").addEventListener("change", e => { suggestConfig.enabled = e.target.checked; saveSuggestConfig(); renderSuggestions(); });
+    document.getElementById("suggestCount").addEventListener("input", e => { suggestConfig.count = +e.target.value; document.getElementById("countLabel").textContent = e.target.value; saveSuggestConfig(); renderSuggestions(); });
+    document.getElementById("hideSeen").addEventListener("change", e => { suggestConfig.hideSeen = e.target.checked; saveSuggestConfig(); renderSuggestions(); });
+    document.getElementById("avoidSimilar").addEventListener("change", e => { suggestConfig.avoidSimilar = e.target.checked; document.getElementById("avoidSimilarMode").checked = e.target.checked; saveSuggestConfig(); renderSuggestions(); });
+    document.getElementById("avoidSimilarMode").addEventListener("change", e => { suggestConfig.avoidSimilar = e.target.checked; document.getElementById("avoidSimilar").checked = e.target.checked; saveSuggestConfig(); renderSuggestions(); });
+
+    // Delegated clicks (Dots, Log View, Share)
+    document.addEventListener('click', e => {
+      const dotBtn = e.target.closest('[data-slide-to]');
+      if (dotBtn) { showSlide(Number(dotBtn.dataset.slideTo)); resetSlideTimer(); return; }
+
+      const logEl = e.target.closest('[data-log-view]');
+      if (logEl) { logViewGame(logEl.dataset.logView); }
+
+      const shareBtn = e.target.closest('[data-share-url]');
+      if (shareBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const url = shareBtn.dataset.shareUrl;
+        const title = shareBtn.dataset.shareTitle;
+        if (navigator.share) {
+          navigator.share({ title, text: 'Game Việt Hóa HPGVH18: ' + title, url }).catch(() => {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast('Đã sao chép link chia sẻ game!'));
+        } else {
+          showToast('Link: ' + url);
+        }
       }
     });
+
+    // Music Player Events
+    document.getElementById('playerTopBar').addEventListener('click', () => {
+      cyberPlayer.classList.toggle('minimized');
+      document.getElementById('minBtn').textContent = cyberPlayer.classList.contains('minimized') ? '▲' : '▼';
+    });
+    playPauseBtn.addEventListener('click', togglePlay);
+    document.getElementById('nextTrackBtn').addEventListener('click', () => { trackIndex = (trackIndex + 1) % playlist.length; loadTrack(trackIndex); togglePlay(); });
+    document.getElementById('prevTrackBtn').addEventListener('click', () => { trackIndex = (trackIndex - 1 + playlist.length) % playlist.length; loadTrack(trackIndex); togglePlay(); });
+    audio.addEventListener("timeupdate", () => {
+      if (audio.duration) {
+        document.getElementById("progressBar").value = (audio.currentTime / audio.duration) * 100;
+        document.getElementById("currentTime").textContent = formatTime(audio.currentTime);
+        document.getElementById("durationTime").textContent = formatTime(audio.duration);
+      }
+    });
+    document.getElementById("progressBar").addEventListener("input", e => {
+      if (audio.duration) audio.currentTime = (e.target.value / 100) * audio.duration;
+    });
+    document.getElementById("volumeBar").addEventListener("input", e => { audio.volume = e.target.value / 100; });
+    audio.addEventListener("ended", () => { trackIndex = (trackIndex + 1) % playlist.length; loadTrack(trackIndex); togglePlay(); });
+
+    // Scroll top
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+    window.addEventListener("scroll", () => { scrollTopBtn.classList.toggle("hidden", window.scrollY <= 400); });
+    scrollTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   </script>
 </body>
 </html>
