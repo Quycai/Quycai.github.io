@@ -324,11 +324,34 @@
         </div>
       </div>
 
-      <!-- Search + Tag Filter Panel -->
+      <!-- Search + Engine Dropdown + Tag Filter Panel -->
       <div class="rounded-2xl border border-zinc-800/90 bg-[#111117] p-4 sm:p-5 space-y-4">
-        <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="search" type="text" placeholder="Tìm kiếm tên game, tag, tác giả..." class="w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-pink-500/70 focus:outline-none transition" />
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="relative md:col-span-8">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="search" type="text" placeholder="Tìm kiếm tên game, tag, tác giả..." class="w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-pink-500/70 focus:outline-none transition" />
+          </div>
+          <div class="relative md:col-span-4">
+            <i data-lucide="cpu" class="w-4 h-4 text-violet-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <select id="engineFilter" aria-label="Lọc theo Game Engine" class="w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-10 pr-3 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none transition cursor-pointer">
+              <option value="all">Engine: Tất cả</option>
+              <option value="renpy">Ren'Py</option>
+              <option value="rpgm">RPGM (RPG Maker)</option>
+              <option value="unity">Unity</option>
+              <option value="wolf-rpg">Wolf RPG</option>
+              <option value="unreal">Unreal Engine</option>
+              <option value="html">HTML</option>
+              <option value="webgl">WebGL</option>
+              <option value="godot">Godot</option>
+              <option value="qsp">QSP</option>
+              <option value="flash">Flash</option>
+              <option value="rags">RAGS</option>
+              <option value="java">Java</option>
+              <option value="adrift">ADRIFT</option>
+              <option value="tads">Tads</option>
+              <option value="others">Others</option>
+            </select>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button class="tag-btn active rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs text-zinc-300 hover:border-zinc-600 transition cursor-pointer" data-filter="all">ALL</button>
@@ -589,6 +612,46 @@
     let allGamesMap = {};
     let currentThemeMode = 'nsfw';
     let currentActiveTag = 'all';
+    let currentEngineFilter = 'all';
+
+    /* ---------- GAME ENGINE REGISTRY & AUTO-DETECTION ---------- */
+    const ENGINE_META = {
+      'renpy':    { label: "Ren'Py",        cls: 'bg-pink-500/20 text-pink-200 border-pink-500/40' },
+      'rpgm':     { label: 'RPGM',          cls: 'bg-sky-500/20 text-sky-200 border-sky-500/40' },
+      'unity':    { label: 'Unity',         cls: 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40' },
+      'wolf-rpg': { label: 'Wolf RPG',      cls: 'bg-amber-500/20 text-amber-200 border-amber-500/40' },
+      'unreal':   { label: 'Unreal Engine', cls: 'bg-orange-500/20 text-orange-200 border-orange-500/40' },
+      'html':     { label: 'HTML',          cls: 'bg-cyan-500/20 text-cyan-200 border-cyan-500/40' },
+      'webgl':    { label: 'WebGL',         cls: 'bg-indigo-500/20 text-indigo-200 border-indigo-500/40' },
+      'godot':    { label: 'Godot',         cls: 'bg-blue-500/20 text-blue-200 border-blue-500/40' },
+      'qsp':      { label: 'QSP',           cls: 'bg-purple-500/20 text-purple-200 border-purple-500/40' },
+      'flash':    { label: 'Flash',         cls: 'bg-rose-500/20 text-rose-200 border-rose-500/40' },
+      'rags':     { label: 'RAGS',          cls: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-500/40' },
+      'java':     { label: 'Java',          cls: 'bg-red-500/20 text-red-200 border-red-500/40' },
+      'adrift':   { label: 'ADRIFT',        cls: 'bg-lime-500/20 text-lime-200 border-lime-500/40' },
+      'tads':     { label: 'Tads',          cls: 'bg-teal-500/20 text-teal-200 border-teal-500/40' },
+      'others':   { label: 'Others',        cls: 'bg-zinc-700/60 text-zinc-200 border-zinc-600' }
+    };
+
+    function detectEngine(g) {
+      const raw = ((g.engine || '') + ' ' + (g.tags || '')).toLowerCase();
+      if (/ren'?py/.test(raw)) return 'renpy';
+      if (/\brpgm\b|rpg\s*maker|rpgmaker/.test(raw)) return 'rpgm';
+      if (/\bunity\b/.test(raw)) return 'unity';
+      if (/wolf[\s-]*rpg|\bwolf\b/.test(raw)) return 'wolf-rpg';
+      if (/unreal|\bue4\b|\bue5\b/.test(raw)) return 'unreal';
+      if (/\bwebgl\b/.test(raw)) return 'webgl';
+      if (/\bhtml5?\b/.test(raw)) return 'html';
+      if (/\bgodot\b/.test(raw)) return 'godot';
+      if (/\bqsp\b/.test(raw)) return 'qsp';
+      if (/\bflash\b/.test(raw)) return 'flash';
+      if (/\brags\b/.test(raw)) return 'rags';
+      if (/\bjava\b/.test(raw)) return 'java';
+      if (/\badrift\b/.test(raw)) return 'adrift';
+      if (/\btads\b/.test(raw)) return 'tads';
+      return 'others';
+    }
+
     let currentSearchQuery = '';
     let slides = [];
     let dots = [];
@@ -712,11 +775,17 @@
         : (g.game_version || g.version ? `<span class="absolute top-3 left-3 z-10 rounded-md bg-black/75 border border-white/15 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">v${escapeHtml(g.game_version || g.version)}</span>` : '');
       const shareUrl = `https://quycai.github.io/chi-tiet.html?id=${encodeURIComponent(g.id)}`;
       const sizeStr = g.game_size || g.size || 'PC';
+      const engineKey = detectEngine(g);
+      const engMeta = ENGINE_META[engineKey] || ENGINE_META.others;
+      const engineBadgeHtml = engineKey !== 'others'
+        ? `<span class="absolute bottom-2.5 left-3 z-10 rounded-md border px-2 py-0.5 text-[10px] font-bold backdrop-blur-md ${engMeta.cls}">${escapeHtml(engMeta.label)}</span>`
+        : '';
 
       return `
-        <article class="game-card group flex flex-col overflow-hidden rounded-2xl" data-tags="${escapeHtml((g.tags || '').toLowerCase())}" data-search="${escapeHtml((g.title + ' ' + (g.author || '') + ' ' + (g.tags || '')).toLowerCase())}" data-id="${escapeHtml(g.id)}">
+        <article class="game-card group flex flex-col overflow-hidden rounded-2xl" data-engine="${engineKey}" data-tags="${escapeHtml((g.tags || '').toLowerCase())}" data-search="${escapeHtml((g.title + ' ' + (g.author || '') + ' ' + (g.tags || '') + ' ' + engMeta.label).toLowerCase())}" data-id="${escapeHtml(g.id)}">
           <div class="relative aspect-video w-full overflow-hidden bg-zinc-900">
             ${badgeHtml}
+            ${engineBadgeHtml}
             <button type="button" data-share-title="${escapeHtml(g.title)}" data-share-url="${shareUrl}" title="Chia sẻ liên kết" class="share-btn absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 border border-white/15 text-zinc-200 hover:bg-pink-600 hover:border-pink-400 hover:text-white transition cursor-pointer backdrop-blur-md">
               <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
             </button>
@@ -782,10 +851,12 @@
         else if (currentThemeMode === 'vietnam') themeMatch = true;
         else themeMatch = !cardTags.includes('kinh-di');
 
+        const cardEngine = card.dataset.engine || 'others';
         const tagMatch = (currentActiveTag === 'all' || cardTags.includes(currentActiveTag));
+        const engineMatch = (currentEngineFilter === 'all' || cardEngine === currentEngineFilter);
         const searchMatch = (!q || cardSearch.includes(q));
 
-        const show = themeMatch && tagMatch && searchMatch;
+        const show = themeMatch && tagMatch && engineMatch && searchMatch;
         card.style.display = show ? 'flex' : 'none';
         if (show) visibleCount++;
       });
@@ -1003,6 +1074,10 @@
       applyFilters();
     };
     document.getElementById('search').addEventListener('input', e => syncSearch(e.target.value));
+    document.getElementById('engineFilter').addEventListener('change', e => {
+      currentEngineFilter = e.target.value;
+      applyFilters();
+    });
     document.getElementById('navSearchInput').addEventListener('input', e => syncSearch(e.target.value));
 
     document.getElementById('sliderPrevBtn').addEventListener('click', () => changeSlide(-1));
